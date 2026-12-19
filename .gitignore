@@ -1,0 +1,26 @@
+# Raw data & PII (D13)
+datasets/
+*.csv
+*.zip
+
+# Secrets
+.env
+.neon
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.idea/
+
+# Optional: model binaries (keep model_card.md and metrics.json tracked)
+models/*.pkl

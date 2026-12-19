@@ -1,0 +1,38 @@
+project:
+  name: "Credora Finance Credit Risk & Loan Approval Analytics Platform"
+  code: "CRDA-RISK-2024"
+  random_state: 42
+
+paths:
+  raw_data_dir: "datasets"
+  customers_raw: "datasets/customers (1).csv"
+  customers_csv: "datasets/customers.csv"
+  credit_history_csv: "datasets/credit_history.csv"
+  loan_applications_csv: "datasets/loan_applications.csv"
+  transactions_csv: "datasets/transactions.csv"
+  sql_schema: "sql/schema.sql"
+  sql_analysis: "sql/analysis.sql"
+  models_dir: "models"
+  reports_dir: "reports"
+  figures_dir: "reports/figures"
+
+database:
+  connect_retries: 3
+  retry_backoff_seconds: 2
+
+modeling:
+  test_size: 0.20
+  cv_folds: 5
+  group_col: "customer_id"
+  target_col: "loan_default"
+  calibration_method: "sigmoid"
+  # Cost matrix: missed default (FN) vs rejected good loan (FP)
+  cost_fn: 5.0
+  cost_fp: 1.0
+  decision_threshold: 0.17
+
+risk_scoring:
+  # Data-driven cutoffs calibrated from hold-out PD distribution (ADR-006)
+  # Low: 0-20, Medium: 21-35, High: 36-100
+  low_max: 20
+  medium_max: 35
