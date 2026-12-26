@@ -82,6 +82,20 @@ Raw CSVs (4 files: 5,000 customers | 5,000 bureau | 7,500 loans | 40,079 txns)
    This pipeline truncates and reloads the project tables before writing scores. The local CSVs include customer contact fields; only upload them if you are authorized to store that personal data in Neon. Otherwise, remove or anonymize those fields before loading.
 5. Launch the dashboard as described above. Its sidebar should show `PostgreSQL` as the data source when the database connection succeeds.
 
+### Run the dashboard with Docker
+
+Ensure `datasets/` contains `customers.csv`, `credit_history.csv`, `loan_applications.csv`, and `transactions.csv`, and that `reports/` contains `scored_applications.csv` and `scored_customers.csv`. Build and start the dashboard from the project root:
+
+```powershell
+docker compose up --build
+```
+
+Open [http://localhost:8501](http://localhost:8501). The raw datasets and scored report files are copied into the image, so the dashboard runs in local CSV mode without a database. Stop it with `Ctrl+C`, or run `docker compose down` in another terminal.
+
+If port `8501` is already in use, set `$env:DASHBOARD_PORT = '8502'` in PowerShell before running `docker compose up --build`, then open [http://localhost:8502](http://localhost:8502).
+
+The raw customer dataset contains contact information. The image includes that data; keep it local and do not publish or share the image unless authorized.
+
 ---
 
 ## Known Limitations & Governance (D1–D14)

@@ -1,0 +1,13 @@
+.git
+.venv
+venv
+env
+__pycache__
+**/__pycache__
+.pytest_cache
+.env
+.neon
+notebooks
+tests
+documentation
+*.ipynb
