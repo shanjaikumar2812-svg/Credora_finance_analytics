@@ -70,6 +70,7 @@ Raw CSVs (4 files: 5,000 customers | 5,000 bureau | 7,500 loans | 40,079 txns)
    - **Pooled** (hostname includes `-pooler`) goes in `DATABASE_URL_POOLED`; the dashboard uses it and falls back to `DATABASE_URL` if it is blank.
    Keep Neon's connection string, including `?sslmode=require`, as provided.
 2. In the project root, copy `.env.example` to `.env` if `.env` does not already exist. Put the direct connection string on `DATABASE_URL` and the pooled string on `DATABASE_URL_POOLED`. `.env` is git-ignored; never commit or share its credentials.
+   For Streamlit Community Cloud, add `DATABASE_URL` and optionally `DATABASE_URL_POOLED` to the app's **Settings > Secrets** as TOML key/value pairs. The dashboard reads these values from `st.secrets`; do not commit them.
 3. Use a new, empty Neon development database/branch for the initial setup. From the project root, initialize the tables:
    ```powershell
    python -m src.data_load --init-db

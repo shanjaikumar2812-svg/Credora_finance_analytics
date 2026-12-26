@@ -84,10 +84,23 @@ def resolve_path(rel_path: str | Path) -> Path:
 
 
 def get_database_url(pooled: bool = False) -> str | None:
-    """Return PostgreSQL connection string from environment if configured."""
+    """Return a PostgreSQL connection string from environment or Streamlit secrets."""
     load_dotenv(PROJECT_ROOT / ".env")
-    if pooled:
-        url = os.getenv("DATABASE_URL_POOLED") or os.getenv("DATABASE_URL")
-    else:
-        url = os.getenv("DATABASE_URL")
-    return url.strip() if url and url.strip() else None
+    names = ("DATABASE_URL_POOLED", "DATABASE_URL") if pooled else ("DATABASE_URL",)
+    try:
+        import streamlit as st
+    except ImportError:  # pragma: no cover
+        st = None
+
+    for name in names:
+        url = os.getenv(name)
+        if not url and st is not None:
+            try:
+                url = st.secrets.get(name)
+            except FileNotFoundError:
+                continue
+        if url is not None and not isinstance(url, str):
+            raise TypeError(f"{name} must be a string")
+        if url and url.strip():
+            return url.strip()
+    return None
