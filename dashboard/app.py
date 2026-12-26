@@ -10,7 +10,6 @@ from __future__ import annotations
 import sys
 import time
 from pathlib import Path
-from typing import Dict
 
 import pandas as pd
 import plotly.express as px
@@ -23,6 +22,7 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from src.config import get_database_url, load_config, resolve_path
 from src.data_load import load_raw_dataframes
+from src.demo_data import DashboardData, load_synthetic_dashboard_data
 
 st.set_page_config(
     page_title="Credora Finance | Credit Risk Analytics",
@@ -32,7 +32,7 @@ st.set_page_config(
 
 
 @st.cache_data(ttl=600)
-def load_dashboard_data() -> Dict[str, pd.DataFrame]:
+def load_dashboard_data() -> DashboardData:
     """Load non-PII tables from PostgreSQL (with retry) or fallback to local CSVs."""
     cfg = load_config()
     db_url = get_database_url(pooled=True)
@@ -69,12 +69,41 @@ def load_dashboard_data() -> Dict[str, pd.DataFrame]:
                     break
                 time.sleep(backoff * attempt)
 
+    data_path_keys = (
+        "credit_history_csv",
+        "loan_applications_csv",
+        "transactions_csv",
+    )
+    data_paths = [
+        resolve_path(cfg["paths"][key])
+        for key in data_path_keys
+    ]
+    missing_files = [path for path in data_paths if not path.is_file()]
+    customers_path = resolve_path(cfg["paths"]["customers_csv"])
+    customers_raw_path = resolve_path(cfg["paths"]["customers_raw"])
+    if not customers_path.is_file() and not customers_raw_path.is_file():
+        missing_files.append(customers_path)
+
+    reports_dir = resolve_path(cfg["paths"]["reports_dir"])
+    scored_apps_path = reports_dir / "scored_applications.csv"
+    scored_customers_path = reports_dir / "scored_customers.csv"
+    missing_files.extend(
+        path for path in (scored_apps_path, scored_customers_path) if not path.is_file()
+    )
+    if missing_files:
+        if db_url:
+            missing = ", ".join(path.name for path in missing_files)
+            raise FileNotFoundError(
+                "The configured database could not be reached and local CSV files are "
+                f"missing: {missing}"
+            )
+        return load_synthetic_dashboard_data()
+
     # Fallback: local CSV mode (still drops all PII columns immediately)
     dfs = load_raw_dataframes(cfg)
     customers = dfs["customers"].drop(columns=["first_name", "last_name", "email", "phone"], errors="ignore")
-    reports_dir = resolve_path(cfg["paths"]["reports_dir"])
-    scored_apps = pd.read_csv(reports_dir / "scored_applications.csv")
-    scored_cust = pd.read_csv(reports_dir / "scored_customers.csv")
+    scored_apps = pd.read_csv(scored_apps_path)
+    scored_cust = pd.read_csv(scored_customers_path)
     return {
         "source": "Local CSV (set DATABASE_URL in .env for PostgreSQL)",
         "customers": customers,

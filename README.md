@@ -97,6 +97,10 @@ If port `8501` is already in use, set `$env:DASHBOARD_PORT = '8502'` in PowerShe
 
 The raw customer dataset contains contact information. The image includes that data; keep it local and do not publish or share the image unless authorized.
 
+### Deploy a synthetic demo to Streamlit Community Cloud
+
+The dashboard uses deterministic synthetic demo data when the raw datasets or scored report CSVs are absent, as they are in a clean GitHub checkout. Set the app's main file to `dashboard/app.py` and deploy from `main`; no database secret is needed for this demo. The synthetic records contain no real customer data. Keep deployments using real borrower data on infrastructure you control.
+
 ---
 
 ## Known Limitations & Governance (D1–D14)
